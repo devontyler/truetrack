@@ -1,0 +1,29 @@
+name: Published artist search
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/artist-search-smoke.yml
+      - scripts/check-published-search.mjs
+
+permissions: {}
+
+jobs:
+  search:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Read the public test at this revision
+        shell: bash
+        run: |
+          git init -q
+          git fetch -q --no-tags --depth=1 https://github.com/devontyler/truetrack.git "$GITHUB_SHA"
+          git show FETCH_HEAD:scripts/check-published-search.mjs > "$RUNNER_TEMP/check-published-search.mjs"
+      - name: Test the published builder with Chrome
+        shell: bash
+        run: |
+          google-chrome --version
+          chromedriver --version
+          node "$RUNNER_TEMP/check-published-search.mjs"
