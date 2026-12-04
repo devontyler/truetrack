@@ -3,14 +3,119 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=skills/playlist-curator/references/index.html">
-  <title>TrueTrack playlist builder</title>
-  <link rel="icon" href="assets/icon.png">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#174f50">
+  <title>TrueTrack — Independent playlist builder for YouTube</title>
+  <meta name="description" content="Build a playlist from your track list, keep recording versions and sources, and export approved TXT, CSV or JSON files. Use the TrueTrack web app or an offline copy.">
+  <link rel="canonical" href="https://devontyler.github.io/truetrack/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="TrueTrack">
+  <meta property="og:title" content="TrueTrack — Independent playlist builder">
+  <meta property="og:description" content="Bring your own songs, review each addition and export the track list you approve. Available on the web and offline.">
+  <meta property="og:url" content="https://devontyler.github.io/truetrack/">
+  <meta property="og:image" content="https://devontyler.github.io/truetrack/assets/icon.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta property="og:image:alt" content="The TrueTrack record and checkmark icon">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="assets/icon.png" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/launch.css">
+  <script defer src="app-install.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "TrueTrack",
+    "url": "https://devontyler.github.io/truetrack/",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Web browser",
+    "description": "A listener-controlled playlist builder with portable text, spreadsheet and JSON exports.",
+    "softwareVersion": "0.1.2"
+  }
+  </script>
 </head>
 <body>
-  <main>
-    <h1>TrueTrack</h1>
-    <p><a href="skills/playlist-curator/references/index.html">Open the playlist builder</a></p>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast">
+    <div class="wrap mast-row">
+      <a class="wordmark" href="./index.html" aria-label="TrueTrack home">
+        <img src="assets/icon.png" width="34" height="34" alt="">TrueTrack
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#launch">Install</a>
+        <a href="chatgpt.html">ChatGPT plugin</a>
+        <a href="https://github.com/devontyler/truetrack" rel="noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="title">
+      <div class="wrap hero-grid">
+        <div class="intro">
+          <h1 id="title">Build a playlist<br>from your track list.</h1>
+          <p>Bring your favorites, keep the versions you love and review every addition. Export the mix you approve, ready to take to YouTube or YouTube Music.</p>
+          <div class="actions">
+            <a class="button primary" href="skills/playlist-curator/references/index.html">Open playlist builder <span aria-hidden="true">↗</span></a>
+            <a class="quiet-link" href="#launch">Use offline</a>
+          </div>
+        </div>
+        <div class="art" aria-hidden="true">
+          <div class="record"></div>
+          <div class="sleeve"><div class="sleeve-label"><img src="assets/icon.png" width="120" height="120" alt=""></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap device" id="launch" aria-labelledby="device-heading">
+      <div class="device-lead">
+        <h2 id="device-heading">Use TrueTrack on your device</h2>
+        <p>Open the builder in a browser, or give it a place on your home screen or desktop. You can build a playlist without an account.</p>
+        <p>For offline use, visit this page online and choose <strong>Save app for offline use</strong> when available. Wait for confirmation. Export your track list before closing the app. Music transfers require a connection.</p>
+        <div class="install-actions">
+          <button type="button" data-offline-enable hidden>Save app for offline use</button>
+          <button type="button" data-install-app hidden>Install TrueTrack</button>
+        </div>
+        <p data-app-status role="status" aria-live="polite"></p>
+      </div>
+      <div class="devices">
+        <h3>Install the web app</h3>
+        <details>
+          <summary>iPhone &amp; iPad</summary>
+          <p>In Safari, open the Share menu (on iPad, tap <strong>View More</strong> if needed), choose <strong>Add to Home Screen</strong>, turn on <strong>Open as Web App</strong> if offered, then tap <strong>Add</strong>.</p>
+        </details>
+        <details>
+          <summary>Android</summary>
+          <p>Open this site in Chrome. In the browser menu, choose <strong>Install and create shortcut</strong>, then <strong>Install</strong>. On some versions the option is labeled <strong>Add to Home screen</strong>.</p>
+        </details>
+        <details>
+          <summary>Mac</summary>
+          <p>In Safari on macOS Sonoma 14 or later, choose <strong>File → Add to Dock</strong>. You can also open TrueTrack in Chrome and use its install option.</p>
+        </details>
+        <details>
+          <summary>Windows &amp; Linux</summary>
+          <p>In Chrome, open the browser menu and choose <strong>Cast, save, and share → Install page as app</strong>. In Microsoft Edge, open <strong>Settings and more → More tools → Apps → Install this site as an app</strong>.</p>
+        </details>
+      </div>
+    </section>
+    <section class="wrap tools" aria-label="Other ways to use TrueTrack">
+      <article>
+        <h2>Download a desktop copy</h2>
+        <p>Keep the complete builder on your computer. Extract the ZIP, keep its folders together and open <code>index.html</code> in your browser. No installer is required.</p>
+        <a href="https://github.com/devontyler/truetrack/archive/refs/tags/v0.1.2.zip" rel="noreferrer">Download v0.1.2 (ZIP) <span aria-hidden="true">↓</span></a>
+      </article>
+      <article>
+        <h2>Curate with ChatGPT</h2>
+        <p>Use the companion workflow to research recording credits, build a dated chart selection, or suggest songs separately for your approval.</p>
+        <a href="chatgpt.html">ChatGPT plugin and setup <span aria-hidden="true">→</span></a>
+      </article>
+    </section>
   </main>
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <span>TrueTrack by devontyler</span>
+      <nav aria-label="Project information"><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+    </div>
+  </footer>
 </body>
 </html>

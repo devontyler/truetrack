@@ -2,9 +2,13 @@
 
 Build a playlist from a list you chose. Keep the original order, mix in tracks you approve, or export a shuffled copy. TrueTrack is a personal project from **devontyler**. The standalone builder works in a browser, including offline, without an account or package installation.
 
-## Open the builder
+## Launch TrueTrack
 
-Download the source ZIP, extract it, and open `index.html`. Keep the extracted folders together. The same entry point works on GitHub Pages. To use the conversational workflow in a compatible plugin host, load the package containing `plugin.json` and `skills/playlist-curator/SKILL.md`.
+**[Open the playlist builder](https://devontyler.github.io/truetrack/skills/playlist-curator/references/index.html)** · [Install or open in a browser](https://devontyler.github.io/truetrack/#launch) · [Download version 0.1.2 (ZIP)](https://github.com/devontyler/truetrack/archive/refs/tags/v0.1.2.zip) · [Use with ChatGPT](https://devontyler.github.io/truetrack/chatgpt.html)
+
+Use the HTTPS link from your phone, desktop or an in-app browser. If an embedded browser omits installation or downloads, open the same link in Safari, Chrome, Edge or your default browser. For offline use, choose **Save app for offline use** while connected, or extract the ZIP on a computer and open `index.html` with its folders beside it. The offline web app stores the public interface on your device. Save your own playlist and taste profile with the export buttons.
+
+## Make a playlist
 
 1. Paste your list or load a UTF-8 TXT file. Use one `Artist - Track (version)` per line.
 2. Describe your intent. Exact mode preserves order and duplicates by default. In mix mode you supply approved additions. You can also choose an export shuffle seed or explicitly remove duplicates.
@@ -28,9 +32,13 @@ The builder supplies no audio, sponsored placements, tracking or automatic playl
 
 - **Regression tests:** run `node skills/playlist-curator/references/core.test.js`. Only Node’s built-in testing facilities are used.
 - **Local web preview:** optionally run `python3 -m http.server --bind 127.0.0.1 8000` in the extracted folder, then open `http://127.0.0.1:8000/`.
-- **GitHub Pages:** in repository Settings → Pages, choose **Deploy from a branch**, **main**, **/(root)**. The root entry opens the same builder used offline. The included `.nojekyll` serves the static files as supplied. No build action, token, API key or dependency install is required.
+- **GitHub Pages:** in repository Settings → Pages, choose **Deploy from a branch**, **main**, **/(root)**. The launch page links to the same builder used offline. The included `.nojekyll` serves the static files as supplied. No build action, token, API key or dependency install is required.
 
 [Support](support.html) · [Privacy](privacy.html) · [Terms of use](terms.html)
+
+## ChatGPT
+
+Use the public [ChatGPT guide](https://devontyler.github.io/truetrack/chatgpt.html) for a starter prompt and directory access. Plugin-enabled accounts can invoke the playlist curator in chat. The [ChatGPT plugin directory](https://chatgpt.com/plugins) controls availability. In a compatible plugin host, the portable package contains `plugin.json` and `skills/playlist-curator/SKILL.md`.
 
 ## Release checks
 

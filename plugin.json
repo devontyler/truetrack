@@ -1,10 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "truetrack",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Listener-controlled music curation, recording verification, portable taste profiles and playlist export.",
   "author": {
-    "name": "devontyler"
+    "name": "Devon Tyler"
   },
   "keywords": [
     "music",
@@ -20,7 +20,7 @@
         "displayName": "TrueTrack",
         "shortDescription": "Listener-controlled music",
         "longDescription": "Build exact or discovery playlists from lists, files, screenshots and favorites. Research recording identity and chart provenance, review additions, choose order and privacy preferences, and export portable files for manual TuneMyMusic transfer to YouTube or YouTube Music. Includes an independent offline browser builder. Does not automatically access music accounts or guarantee detection of AI-generated audio.",
-        "developerName": "devontyler",
+        "developerName": "Devon Tyler",
         "category": "Entertainment",
         "capabilities": [
           "Interactive"
@@ -31,7 +31,11 @@
           "Rebuild this playlist exactly and flag uncertain matches.",
           "Help me discover music based on my explicit favorites.",
           "Build a verified chart playlist and export it for YouTube."
-        ]
+        ],
+        "websiteURL": "https://devontyler.github.io/truetrack/chatgpt.html",
+        "supportURL": "https://devontyler.github.io/truetrack/support.html",
+        "privacyPolicyURL": "https://devontyler.github.io/truetrack/privacy.html",
+        "termsOfServiceURL": "https://devontyler.github.io/truetrack/terms.html"
       },
       "review": {
         "prompts": [
@@ -40,11 +44,16 @@
           "Research a chart for a specified region and week, citing sources.",
           "Export my playlist as TXT and a portable taste profile.",
           "Explain how to import to YouTube without silently publishing it."
-        ]
+        ],
+        "commerce": false,
+        "commerce_description": "TrueTrack is free and offers no purchases. The optional handoff to an independent music-transfer service is user initiated."
       },
       "publication": {
-        "release_notes": "Standalone GitHub Pages entry, support and privacy information, accessible review controls and local recording-source notes in playlist manifests."
+        "release_notes": "Cross-platform launch page, optional offline web app, portable downloads and a ChatGPT playlist workflow with recording-source review.",
+        "countries": []
       }
     }
-  }
+  },
+  "homepage": "https://devontyler.github.io/truetrack/",
+  "repository": "https://github.com/devontyler/truetrack"
 }

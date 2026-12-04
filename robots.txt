@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /truetrack/
+Sitemap: https://devontyler.github.io/truetrack/sitemap.xml

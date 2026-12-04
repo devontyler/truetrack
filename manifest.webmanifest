@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "TrueTrack Playlist Builder",
+  "short_name": "TrueTrack",
+  "description": "Curate songs, keep recording notes, and export the playlist you approve.",
+  "lang": "en",
+  "scope": "./",
+  "start_url": "./skills/playlist-curator/references/index.html",
+  "display": "standalone",
+  "background_color": "#f3f7f6",
+  "theme_color": "#174f50",
+  "icons": [
+    { "src": "./assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./assets/icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
