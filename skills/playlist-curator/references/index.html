@@ -12,16 +12,53 @@
   <link rel="icon" href="../../../assets/icon.png">
   <link rel="stylesheet" href="builder.css">
   <script defer src="core.js"></script>
+  <script defer src="starter-catalog.js"></script>
+  <script defer src="musicbrainz.js"></script>
   <script defer src="builder.js"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to playlist builder</a>
   <header>
     <h1>TrueTrack</h1>
-    <p>Build a playlist from your own picks. Review the running order and recording versions, then take your list to YouTube.</p>
+    <p>Find an artist or song, add the recordings you want, and take your playlist to YouTube.</p>
   </header>
   <main id="main" tabindex="-1">
     <noscript><p>Enable JavaScript to build and download files in this browser. The transfer links below also accept text files you prepare yourself.</p></noscript>
+    <section aria-labelledby="findHeading">
+      <h2 id="findHeading">Find music</h2>
+      <form id="songSearchForm" role="search" aria-label="Find music">
+        <label for="songSearch">Artist or song</label>
+        <div class="search-box">
+          <input id="songSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Type an artist or song title" aria-describedby="searchHint">
+          <button type="submit">Search</button>
+        </div>
+        <p id="searchHint" class="hint">Typing searches your list and starter catalog on this device. Press Search or Enter to send your search words to MusicBrainz for more recordings.</p>
+      </form>
+      <button type="button" class="secondary" id="browseCatalog">Browse starter catalog</button>
+      <div id="onlinePanel" hidden>
+        <h3>MusicBrainz recordings</h3>
+        <p id="onlineStatus" role="status" aria-atomic="true"></p>
+        <ul id="onlineResults" class="search-results" aria-label="MusicBrainz recordings"></ul>
+        <button id="moreOnline" type="button" class="secondary" hidden>Show more MusicBrainz recordings</button>
+        <a id="musicbrainzLink" target="_blank" rel="noopener noreferrer" hidden>Search on MusicBrainz <span class="sr-only">(opens a new tab)</span></a>
+      </div>
+      <p id="searchStatus" role="status" aria-atomic="true"></p>
+      <ul id="searchResults" class="search-results" aria-label="Matching songs"></ul>
+      <button id="moreResults" class="secondary" type="button" hidden>Show more matches</button>
+      <a id="youtubeSearch" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Search YouTube <span class="sr-only">(opens a new tab)</span></a>
+      <details id="manualSong">
+        <summary>Add a song by name</summary>
+        <form id="addManualSong">
+          <div class="grid">
+            <div><label for="manualArtist">Artist</label><input id="manualArtist" required></div>
+            <div><label for="manualTitle">Song title and version</label><input id="manualTitle" required></div>
+          </div>
+          <label for="manualReference">Recording link or catalog ID (optional)</label>
+          <input id="manualReference" spellcheck="false">
+          <button type="submit">Add to playlist</button>
+        </form>
+      </details>
+    </section>
     <section>
       <h2>Your songs</h2>
       <label for="source">Track list</label>
@@ -29,56 +66,58 @@
       <textarea id="source" aria-describedby="formatHint" placeholder="Artist - Song (Live)" rows="5"></textarea>
       <label for="file">Or load a UTF-8 text file</label>
       <input id="file" type="file" accept=".txt,text/plain">
-      <label for="intent">What is this playlist for?</label>
-      <input id="intent" placeholder="A late drive, a gift, this year’s favorites">
-      <label for="mode">Song selection</label>
-      <select id="mode">
-        <option value="exact">Strictly my list</option>
-        <option value="discovery">Discovery — export my originals</option>
-        <option value="mix">Mix in additions I approve</option>
-      </select>
-      <p id="discoveryHint" class="hint" hidden>Use the curation plugin to research suggestions. Switch to mix mode to add the ones you choose.</p>
-      <div id="extraWrap" hidden>
-        <label for="extras">Approved additions</label>
-        <p class="hint" id="extrasHint">Add only songs you have chosen, one Artist - Track per line.</p>
-        <textarea id="extras" aria-describedby="extrasHint" rows="4"></textarea>
-      </div>
     </section>
-    <section>
-      <h2>Playlist details</h2>
-      <label for="title">Playlist title</label>
-      <input id="title" value="My TrueTrack playlist">
-      <label for="desc">Description</label>
-      <textarea id="desc" rows="2"></textarea>
-      <div class="grid">
-        <div>
-          <label for="order">Export order</label>
-          <select id="order"><option value="original">Original order</option><option value="shuffle">Seeded shuffle</option></select>
+    <section aria-label="Playlist settings">
+      <details id="settings">
+        <summary>Playlist settings</summary>
+        <label for="intent">What is this playlist for?</label>
+        <input id="intent" placeholder="A late drive, a gift, this year’s favorites">
+        <label for="mode">Song selection</label>
+        <select id="mode">
+          <option value="exact">Strictly my list</option>
+          <option value="discovery">Discovery — export my originals</option>
+          <option value="mix">Mix in additions I approve</option>
+        </select>
+        <p id="discoveryHint" class="hint" hidden>Search picks go into your main track list. In discovery mode, separately entered mix additions stay out of your export.</p>
+        <div id="extraWrap" hidden>
+          <label for="extras">Approved additions</label>
+          <p class="hint" id="extrasHint">Add only songs you have chosen, one Artist - Track per line.</p>
+          <textarea id="extras" aria-describedby="extrasHint" rows="4"></textarea>
         </div>
-        <div id="seedWrap" hidden>
-          <label for="seed">Shuffle seed</label>
-          <input id="seed" value="1" aria-describedby="seedHint">
-          <small class="hint" id="seedHint">Reuse the seed to repeat the order for the same list.</small>
+        <label for="title">Playlist title</label>
+        <input id="title" value="My TrueTrack playlist">
+        <label for="desc">Description</label>
+        <textarea id="desc" rows="2"></textarea>
+        <div class="grid">
+          <div>
+            <label for="order">Export order</label>
+            <select id="order"><option value="original">Original order</option><option value="shuffle">Seeded shuffle</option></select>
+          </div>
+          <div id="seedWrap" hidden>
+            <label for="seed">Shuffle seed</label>
+            <input id="seed" value="1" aria-describedby="seedHint">
+            <small class="hint" id="seedHint">Reuse the seed to repeat the order for the same list.</small>
+          </div>
+          <div>
+            <label for="loop">Playback loop preference</label>
+            <select id="loop"><option>Off</option><option>All</option><option>One</option></select>
+          </div>
+          <div>
+            <label for="visibility">Desired visibility</label>
+            <select id="visibility"><option>Private</option><option>Unlisted</option><option>Public</option></select>
+          </div>
+          <div>
+            <label for="target">Destination</label>
+            <select id="target"><option>YouTube</option><option>YouTube Music</option></select>
+          </div>
+          <div>
+            <label for="operation">Import preference</label>
+            <select id="operation"><option>New playlist</option><option>Append to existing playlist</option></select>
+          </div>
         </div>
-        <div>
-          <label for="loop">Playback loop preference</label>
-          <select id="loop"><option>Off</option><option>All</option><option>One</option></select>
-        </div>
-        <div>
-          <label for="visibility">Desired visibility</label>
-          <select id="visibility"><option>Private</option><option>Unlisted</option><option>Public</option></select>
-        </div>
-        <div>
-          <label for="target">Destination</label>
-          <select id="target"><option>YouTube</option><option>YouTube Music</option></select>
-        </div>
-        <div>
-          <label for="operation">Import preference</label>
-          <select id="operation"><option>New playlist</option><option>Append to existing playlist</option></select>
-        </div>
-      </div>
-      <label class="check"><input type="checkbox" id="dedupe"> Remove repeated artist and title pairs</label>
-      <label class="check"><input type="checkbox" id="playShuffle"> Use playback shuffle at the destination</label>
+        <label class="check"><input type="checkbox" id="dedupe"> Remove repeated artist and title pairs</label>
+        <label class="check"><input type="checkbox" id="playShuffle"> Use playback shuffle at the destination</label>
+      </details>
     </section>
     <section>
       <h2>Review and export</h2>
@@ -87,7 +126,7 @@
       <pre id="output" role="region" aria-label="Playlist preview" tabindex="0" hidden></pre>
       <details id="evidencePanel" hidden>
         <summary>Recording sources and notes</summary>
-        <p class="hint">Keep a release link, catalog ID or note with a track in your JSON manifest. Source details are listener-supplied. Recording identity and AI involvement need independent evidence.</p>
+        <p class="hint">Keep a release link, catalog ID or note with a track in your JSON manifest. Search picks can include their catalog reference. You can add or edit notes for any recording. Recording identity and AI involvement need independent evidence.</p>
         <label for="evidenceTrack">Preview track number</label>
         <input type="number" min="1" step="1" id="evidenceTrack">
         <p id="evidenceIdentity" class="hint" aria-live="polite"></p>

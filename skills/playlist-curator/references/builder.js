@@ -43,6 +43,7 @@ for (const id of playlistInputs) {
       field('preview').disabled = false;
     }
     updateControls();
+    if (['source', 'extras', 'mode'].includes(id)) refreshSearchList();
     invalidatePreview('Your list or settings changed. Build a fresh preview.');
   });
 }
@@ -67,6 +68,7 @@ field('file').addEventListener('change', async () => {
     }
     showUnassigned();
     field('source').value = contents;
+    refreshSearchList();
     field('status').textContent = 'File loaded. Build a preview to review the tracks.' + recoveryHint();
   } catch (error) {
     if (version !== fileReadVersion) return;
@@ -129,7 +131,7 @@ function showUnassigned() {
   field('unassignedSummary').textContent = 'Unassigned recording notes (' + unassignedEvidence.length + ')';
   field('unassignedNotes').value = unassignedEvidence.map(row =>
     row.artist + ' - ' + row.track + ' (' + row.source + ', previous line ' + row.line + ')\n' +
-    [row.evidence.reference, row.evidence.note].filter(Boolean).join('\n')
+    [...new Set([row.evidence.reference, row.evidence.note, row.evidence.catalogSource?.url])].filter(Boolean).join('\n')
   ).join('\n\n');
 }
 
@@ -169,8 +171,11 @@ for (const id of ['evidenceRef', 'evidenceNote']) {
     if (!row) return;
     const reference = value('evidenceRef').trim();
     const note = value('evidenceNote').trim();
-    if (reference || note) {
-      storeEvidence(row, { providedBy: 'listener', reference, note });
+    const catalogSource = row.evidence?.catalogSource;
+    if (reference || note || catalogSource) {
+      const evidence = { providedBy: 'listener', reference, note };
+      if (catalogSource) evidence.catalogSource = catalogSource;
+      storeEvidence(row, evidence);
     } else {
       delete row.evidence;
       evidenceByInputRow.delete(rowKey(row));
@@ -182,7 +187,7 @@ for (const id of ['evidenceRef', 'evidenceNote']) {
   });
 }
 
-field('preview').addEventListener('click', () => {
+function buildPreview() {
   revokeApproval();
   preview = TrueTrack.build({
     source: value('source'), extras: value('extras'), mode: value('mode'),
@@ -212,7 +217,9 @@ field('preview').addEventListener('click', () => {
   field('evidenceTrack').max = String(preview.tracks.length);
   field('evidenceTrack').value = preview.tracks.length ? '1' : '';
   showEvidence();
-});
+}
+
+field('preview').addEventListener('click', buildPreview);
 
 field('approve').addEventListener('change', () => {
   const enabled = preview && !preview.invalid.length && preview.tracks.length && field('approve').checked;
@@ -253,3 +260,312 @@ field('profile').addEventListener('click', () => {
 
 updateControls();
 revokeApproval();
+
+// Search only the bundled credits and the listener's current entries on this device.
+const starterCatalog = window.TrueTrackCatalog || [];
+const catalogKeys = new Set(starterCatalog.map(song => songKey(song.artist, song.title)));
+let browsingCatalog = false;
+let currentSearchList = null;
+let visibleMatches = 12;
+
+function songKey(artist, title) {
+  return JSON.stringify([artist, title].map(text => text.trim().normalize('NFC').toLowerCase()));
+}
+
+function searchWords(text) {
+  return text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '')
+    .replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function searchList() {
+  if (currentSearchList) return currentSearchList;
+  const entries = new Map();
+  const input = value('mode') === 'mix' ? [value('source'), value('extras')] : [value('source')];
+  for (const list of input) {
+    for (const row of TrueTrack.parse(list)) {
+      if (!row.error) entries.set(songKey(row.artist, row.track), { artist: row.artist, title: row.track, included: true });
+    }
+  }
+  for (const song of starterCatalog) {
+    const key = songKey(song.artist, song.title);
+    if (!entries.has(key)) entries.set(key, song);
+  }
+  currentSearchList = [...entries.values()].map(song => {
+    const raw = song.artist + ' ' + song.title;
+    const words = searchWords(raw);
+    return { song, raw: raw.toLowerCase(), words, compact: words.replace(/ /g, '') };
+  });
+  return currentSearchList;
+}
+
+function refreshSearchList() {
+  currentSearchList = null;
+  renderSearch();
+  renderOnlineSongs();
+}
+
+function makeSearchResult(song) {
+  const item = document.createElement('li');
+  const credit = document.createElement('div');
+  credit.className = 'credit';
+  const title = document.createElement('strong');
+  title.textContent = song.title;
+  const artist = document.createElement('span');
+  artist.className = 'artist';
+  artist.textContent = song.artist;
+  credit.append(title, artist);
+  if (song.mbid) {
+    const details = document.createElement('small');
+    details.className = 'hint';
+    details.textContent = [song.version, song.releaseTitle, song.firstDate, song.duration, ...song.artistNotes]
+      .filter(Boolean).join(' · ');
+    if (details.textContent) credit.append(details);
+  }
+  if (song.sourceUrl) {
+    const link = document.createElement('a');
+    link.className = 'source-link';
+    link.textContent = song.sourceLabel;
+    link.href = song.sourceUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    credit.append(link);
+  }
+  item.append(credit);
+  if (song.included) {
+    const label = document.createElement('span');
+    label.className = 'included';
+    label.textContent = 'In your list';
+    item.append(label);
+  } else {
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.textContent = 'Add';
+    const identity = song.mbid ? ' · ' + [song.version, song.releaseTitle, song.mbid.slice(0, 8)].filter(Boolean).join(' · ') : '';
+    add.setAttribute('aria-label', 'Add ' + song.title + ' by ' + song.artist + identity);
+    add.addEventListener('click', () => {
+      const catalogSource = { url: song.sourceUrl, label: song.sourceLabel };
+      let note = song.sourceLabel;
+      if (song.mbid) {
+        Object.assign(catalogSource, {
+          mbid: song.mbid, artist: song.artist, title: song.title, version: song.version,
+          release: song.releaseTitle, releaseMbid: song.releaseId, artistNotes: song.artistNotes,
+          firstReleaseDate: song.firstDate, duration: song.duration
+        });
+        note = [song.version, song.releaseTitle, song.firstDate, song.duration, ...song.artistNotes].filter(Boolean).join(' · ');
+      }
+      const playlistTitle = song.version && !song.title.toLowerCase().includes(song.version.toLowerCase())
+        ? song.title + ' (' + song.version + ')' : song.title;
+      addPickedSong(song.artist, playlistTitle, {
+        providedBy: song.mbid ? 'MusicBrainz' : 'TrueTrack starter catalog',
+        reference: song.sourceUrl, note, catalogSource
+      });
+      field('songSearch').focus();
+    });
+    item.append(add);
+  }
+  return item;
+}
+
+function renderSearch() {
+  const query = value('songSearch').trim();
+  const results = field('searchResults');
+  results.replaceChildren();
+  const external = field('youtubeSearch');
+  external.hidden = !query;
+  field('moreResults').hidden = true;
+  field('browseCatalog').hidden = Boolean(query) || browsingCatalog;
+  let matches;
+  if (query) {
+    const youtube = new URL('https://www.youtube.com/results');
+    youtube.searchParams.set('search_query', query);
+    external.href = youtube.href;
+    const words = searchWords(query);
+    const tokens = words.split(' ');
+    matches = searchList().filter(entry => words
+      ? tokens.every(token => entry.words.includes(token) || entry.compact.includes(token))
+      : entry.raw.includes(query.toLowerCase()));
+    field('searchStatus').textContent = matches.length
+      ? matches.length + (matches.length === 1 ? ' local match.' : ' local matches.')
+      : field('onlinePanel').hidden ? 'No local matches. Press Search to find recordings on MusicBrainz, or add a song by name.'
+        : 'No local matches.';
+  } else {
+    external.removeAttribute('href');
+    if (!browsingCatalog) {
+      field('searchStatus').textContent = '';
+      return;
+    }
+    matches = searchList().filter(({ song }) => catalogKeys.has(songKey(song.artist, song.title)));
+    field('searchStatus').textContent = 'Showing ' + Math.min(visibleMatches, matches.length) +
+      ' of ' + matches.length + ' starter recordings.';
+  }
+  for (const entry of matches.slice(0, visibleMatches)) results.append(makeSearchResult(entry.song));
+  field('moreResults').hidden = visibleMatches >= matches.length;
+}
+
+function addPickedSong(artist, title, evidence) {
+  // Before appending, resolve the listener's edits against their previous source notes.
+  if (!preview && evidenceByInputRow.size) buildPreview();
+  const source = field('source');
+  const separator = source.value && !/[\r\n]$/.test(source.value) ? '\n' : '';
+  source.value += separator + TrueTrack.inputLine(artist, title);
+  const line = source.value.split(/\r\n?|\n/).length;
+
+  // This known append preserves the identities of earlier, explicitly repeated rows.
+  for (const saved of evidenceByInputRow.values()) {
+    if (saved.source === 'original' && saved.artist === artist && saved.track === title) {
+      saved.peerLines = [...saved.peerLines, line];
+    }
+  }
+  field('file').value = '';
+  fileReadVersion++;
+  field('preview').disabled = false;
+  buildPreview();
+  if (evidence) {
+    const selected = recordingGroups.get(recordingKey({ source: 'original', artist, track: title }));
+    const row = selected?.find(candidate => candidate.line === line);
+    if (row) storeEvidence(row, evidence);
+    showEvidence();
+  }
+  refreshSearchList();
+  field('searchStatus').textContent = 'Added ' + title + ' by ' + artist + ' to your track list.';
+}
+
+field('songSearch').addEventListener('input', () => {
+  resetOnlineSearch();
+  browsingCatalog = false;
+  visibleMatches = 12;
+  renderSearch();
+});
+field('songSearchForm').addEventListener('submit', event => {
+  event.preventDefault();
+  const text = value('songSearch').trim();
+  browsingCatalog = !text;
+  renderSearch();
+  if (text) loadOnline(text, 0);
+  else resetOnlineSearch();
+});
+field('browseCatalog').addEventListener('click', () => {
+  browsingCatalog = true;
+  renderSearch();
+  field('searchResults').querySelector('button, a')?.focus();
+});
+field('moreResults').addEventListener('click', () => {
+  visibleMatches += 12;
+  renderSearch();
+  const firstNewCredit = field('searchResults').children[visibleMatches - 12];
+  const focusTarget = firstNewCredit?.querySelector('button, a') || field('songSearch');
+  focusTarget.focus();
+});
+field('addManualSong').addEventListener('submit', event => {
+  event.preventDefault();
+  const artist = value('manualArtist').trim();
+  const title = value('manualTitle').trim();
+  const reference = value('manualReference').trim();
+  if (!artist || !title) {
+    field('searchStatus').textContent = 'Enter an artist and song title.';
+    field(!artist ? 'manualArtist' : 'manualTitle').focus();
+    return;
+  }
+  addPickedSong(artist, title, reference ? { providedBy: 'listener', reference, note: '' } : null);
+  event.currentTarget.reset();
+  field('manualArtist').focus();
+});
+
+let onlineRequest = null;
+let onlineSongs = [];
+let onlineOffset = 0;
+let onlineTotal = 0;
+
+function resetOnlineSearch() {
+  onlineRequest?.abort();
+  onlineRequest = null;
+  onlineSongs = [];
+  onlineOffset = 0;
+  onlineTotal = 0;
+  field('onlinePanel').hidden = true;
+  field('onlineResults').replaceChildren();
+  field('moreOnline').hidden = true;
+  field('onlineStatus').textContent = '';
+  field('musicbrainzLink').hidden = true;
+  field('musicbrainzLink').removeAttribute('href');
+}
+
+function renderOnlineSongs() {
+  const list = field('onlineResults');
+  if (!onlineSongs.length) {
+    list.replaceChildren();
+    return;
+  }
+  const currentRows = new Set(TrueTrack.parse(value('source')).filter(row => !row.error)
+    .map(row => rowKey({ ...row, source: 'original' })));
+  const selected = new Set();
+  for (const [key, saved] of evidenceByInputRow) {
+    if (currentRows.has(key) && saved.evidence.catalogSource?.mbid) {
+      selected.add(saved.evidence.catalogSource.mbid);
+    }
+  }
+  list.replaceChildren(...onlineSongs.map(song => makeSearchResult({ ...song, included: selected.has(song.mbid) })));
+}
+
+async function loadOnline(text, offset) {
+  if (!offset) resetOnlineSearch();
+  const panel = field('onlinePanel');
+  const status = field('onlineStatus');
+  const more = field('moreOnline');
+  panel.hidden = false;
+  renderSearch();
+  const link = field('musicbrainzLink');
+  const website = new URL('https://musicbrainz.org/search');
+  website.search = new URLSearchParams({ query: TrueTrackMusicBrainz.queryFor(text), type: 'recording', method: 'advanced' }).toString();
+  link.href = website.href;
+  link.hidden = true;
+  if (navigator.onLine === false || text.length > 180) {
+    status.textContent = navigator.onLine === false ? 'You are offline. Use the starter catalog or add a song by name.'
+      : 'Shorten this search to 180 characters or fewer to search MusicBrainz.';
+    return;
+  }
+  const request = new AbortController();
+  onlineRequest = request;
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    request.abort();
+  }, 12000);
+  more.disabled = true;
+  status.textContent = 'Searching MusicBrainz…';
+  try {
+    const page = await TrueTrackMusicBrainz.search(text, offset, request.signal);
+    if (onlineRequest !== request) return;
+    if (request.signal.aborted) throw new Error('Canceled');
+    const known = new Set(onlineSongs.map(song => song.mbid));
+    for (const song of page.songs) {
+      if (!known.has(song.mbid)) onlineSongs.push(song);
+      known.add(song.mbid);
+    }
+    const advanced = page.nextOffset > offset;
+    onlineOffset = page.nextOffset;
+    onlineTotal = page.total;
+    renderOnlineSongs();
+    status.textContent = onlineSongs.length
+      ? 'Showing ' + onlineSongs.length + ' MusicBrainz recordings' + (onlineTotal > onlineSongs.length ? ' of ' + onlineTotal : '') + '.'
+      : 'No matching MusicBrainz recordings. Try another spelling, or add the song by name.';
+    more.hidden = !advanced || onlineOffset >= onlineTotal;
+    link.hidden = Boolean(onlineSongs.length);
+  } catch (error) {
+    if (onlineRequest !== request) return;
+    status.textContent = timedOut ? 'MusicBrainz took too long to respond.'
+      : error.message?.startsWith('MusicBrainz') ? error.message : 'Could not reach MusicBrainz from this browser.';
+    status.textContent += ' Use the local catalog, open the MusicBrainz search page, or add a song by name.';
+    link.hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    if (onlineRequest === request) {
+      onlineRequest = null;
+      more.disabled = false;
+    }
+  }
+}
+
+field('moreOnline').addEventListener('click', () => {
+  if (!onlineRequest && onlineOffset < onlineTotal) loadOnline(value('songSearch').trim(), onlineOffset);
+});

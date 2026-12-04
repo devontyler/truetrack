@@ -7,6 +7,19 @@
       const value = raw.trim();
       if (!value) continue;
       const line = index + 1;
+      // A quoted pair unambiguously represents credits containing the ordinary separator.
+      if (value.startsWith('["')) {
+        try {
+          const pair = JSON.parse(value);
+          if (Array.isArray(pair) && pair.length === 2 &&
+              pair.every(part => typeof part === 'string' && part.trim() && !/[\r\n]/.test(part))) {
+            rows.push({ artist: pair[0].trim(), track: pair[1].trim(), line });
+            continue;
+          }
+        } catch {
+          // It may still be an ordinary artist/title line beginning with punctuation.
+        }
+      }
       const separator = value.indexOf(' - ');
       if (separator < 1 || !value.slice(separator + 3).trim()) {
         rows.push({ text: value, line, error: 'Use Artist - Track (include the version if known).' });
@@ -19,6 +32,10 @@
       });
     }
     return rows;
+  }
+
+  function inputLine(artist, track) {
+    return artist.includes(' - ') ? JSON.stringify([artist, track]) : artist + ' - ' + track;
   }
 
   function duplicateKey(track) {
@@ -105,7 +122,7 @@
     return 'Artist,Track\r\n' + rows.join('\r\n') + '\r\n';
   }
 
-  const api = { parse, build, txt, csv, shuffle };
+  const api = { parse, inputLine, build, txt, csv, shuffle };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TrueTrack = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

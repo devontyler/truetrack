@@ -4,13 +4,13 @@
 // scope keeps other projects on the same GitHub Pages origin separate.
 const scope = self.registration.scope;
 const cachePrefix = 'truetrack-shell:' + scope + ':';
-const cacheName = cachePrefix + '0.1.2';
+const cacheName = cachePrefix + '0.1.3';
 const builder = 'skills/playlist-curator/references/';
 const files = [
   'index.html', 'chatgpt.html', 'support.html', 'privacy.html', 'terms.html',
   'manifest.webmanifest', 'app-install.js', 'assets/launch.css', 'assets/guide.css',
   'assets/icon.png', 'assets/icon-192.png',
-  builder + 'index.html', builder + 'builder.css', builder + 'core.js', builder + 'builder.js'
+  builder + 'index.html', builder + 'builder.css', builder + 'core.js', builder + 'starter-catalog.js', builder + 'musicbrainz.js', builder + 'builder.js'
 ];
 
 const staticFiles = new Map(files.map(path => {
@@ -27,7 +27,12 @@ self.addEventListener('install', event => {
     credentials: 'omit',
     redirect: 'error'
   }));
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)));
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(requests);
+    // An open playlist stays in memory. Its next navigation receives the updated builder.
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', event => {
