@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>TrueTrack | Playlist builder</title>
+  <link rel="icon" href="../../../assets/icon.png">
+  <link rel="stylesheet" href="builder.css">
+  <script defer src="core.js"></script>
+  <script defer src="builder.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to playlist builder</a>
+  <header>
+    <h1>TrueTrack</h1>
+    <p>Build a playlist from your own picks. Review the running order and recording versions, then take your list to YouTube.</p>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p>Enable JavaScript to build and download files in this browser. The transfer links below also accept text files you prepare yourself.</p></noscript>
+    <section>
+      <h2>Your songs</h2>
+      <label for="source">Track list</label>
+      <p id="formatHint" class="hint">Enter one Artist - Track per line. Include the version when a live cut, cover or remix matters.</p>
+      <textarea id="source" aria-describedby="formatHint" placeholder="Artist - Song (Live)" rows="5"></textarea>
+      <label for="file">Or load a UTF-8 text file</label>
+      <input id="file" type="file" accept=".txt,text/plain">
+      <label for="intent">What is this playlist for?</label>
+      <input id="intent" placeholder="A late drive, a gift, this year’s favorites">
+      <label for="mode">Song selection</label>
+      <select id="mode">
+        <option value="exact">Strictly my list</option>
+        <option value="discovery">Discovery — export my originals</option>
+        <option value="mix">Mix in additions I approve</option>
+      </select>
+      <p id="discoveryHint" class="hint" hidden>Use the curation plugin to research suggestions. Switch to mix mode to add the ones you choose.</p>
+      <div id="extraWrap" hidden>
+        <label for="extras">Approved additions</label>
+        <p class="hint" id="extrasHint">Add only songs you have chosen, one Artist - Track per line.</p>
+        <textarea id="extras" aria-describedby="extrasHint" rows="4"></textarea>
+      </div>
+    </section>
+    <section>
+      <h2>Playlist details</h2>
+      <label for="title">Playlist title</label>
+      <input id="title" value="My TrueTrack playlist">
+      <label for="desc">Description</label>
+      <textarea id="desc" rows="2"></textarea>
+      <div class="grid">
+        <div>
+          <label for="order">Export order</label>
+          <select id="order"><option value="original">Original order</option><option value="shuffle">Seeded shuffle</option></select>
+        </div>
+        <div id="seedWrap" hidden>
+          <label for="seed">Shuffle seed</label>
+          <input id="seed" value="1" aria-describedby="seedHint">
+          <small class="hint" id="seedHint">Reuse the seed to repeat the order for the same list.</small>
+        </div>
+        <div>
+          <label for="loop">Playback loop preference</label>
+          <select id="loop"><option>Off</option><option>All</option><option>One</option></select>
+        </div>
+        <div>
+          <label for="visibility">Desired visibility</label>
+          <select id="visibility"><option>Private</option><option>Unlisted</option><option>Public</option></select>
+        </div>
+        <div>
+          <label for="target">Destination</label>
+          <select id="target"><option>YouTube</option><option>YouTube Music</option></select>
+        </div>
+        <div>
+          <label for="operation">Import preference</label>
+          <select id="operation"><option>New playlist</option><option>Append to existing playlist</option></select>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="dedupe"> Remove repeated artist and title pairs</label>
+      <label class="check"><input type="checkbox" id="playShuffle"> Use playback shuffle at the destination</label>
+    </section>
+    <section>
+      <h2>Review and export</h2>
+      <button id="preview" type="button">Build preview</button>
+      <p id="status" role="status" aria-live="polite" aria-atomic="true">Your preview will appear here.</p>
+      <pre id="output" role="region" aria-label="Playlist preview" tabindex="0" hidden></pre>
+      <details id="evidencePanel" hidden>
+        <summary>Recording sources and notes</summary>
+        <p class="hint">Keep a release link, catalog ID or note with a track in your JSON manifest. Source details are listener-supplied. Recording identity and AI involvement need independent evidence.</p>
+        <label for="evidenceTrack">Preview track number</label>
+        <input type="number" min="1" step="1" id="evidenceTrack">
+        <p id="evidenceIdentity" class="hint" aria-live="polite"></p>
+        <label for="evidenceRef">Recording link or catalog ID</label>
+        <input id="evidenceRef" spellcheck="false">
+        <label for="evidenceNote">Version or evidence note</label>
+        <textarea id="evidenceNote" rows="2"></textarea>
+      </details>
+      <details id="unassignedPanel" hidden>
+        <summary id="unassignedSummary">Unassigned recording notes</summary>
+        <p class="hint">These tracks were removed, replaced, or have duplicate entries whose line numbers changed. Copy any notes you want to keep into the correct preview track before closing this page. Exports contain only notes assigned to the current list.</p>
+        <label for="unassignedNotes">Previous recording details</label>
+        <textarea id="unassignedNotes" readonly rows="4"></textarea>
+        <button id="dismissNotes" type="button">Discard unassigned notes</button>
+      </details>
+      <label class="check"><input id="approve" type="checkbox" disabled> I reviewed the track list and approve this export.</label>
+      <div class="buttons">
+        <button id="txt" type="button" disabled>Download TXT</button>
+        <button id="csv" type="button" disabled>Download CSV</button>
+        <button id="json" type="button" disabled>Download manifest JSON</button>
+      </div>
+      <p class="hint">TXT and CSV carry track names and artist credits. The JSON manifest also keeps your settings, original line numbers and recording notes.</p>
+    </section>
+    <section>
+      <h2>Transfer to YouTube</h2>
+      <p>Upload your approved TXT to TuneMyMusic and choose the destination account yourself. Compare the matched artists, versions and track count against your preview. Set the title, visibility and playback preferences at the destination.</p>
+      <p class="hint">The documented file import creates a new playlist. To extend an existing playlist, check its identity and use the destination’s add-to-playlist controls if needed.</p>
+      <div class="links">
+        <a href="https://www.tunemymusic.com/transfer/text-file-to-youtube" target="_blank" rel="noopener noreferrer">Import to YouTube <span class="sr-only">(opens a new tab)</span></a>
+        <a href="https://www.tunemymusic.com/transfer/text-file-to-youtube-music" target="_blank" rel="noopener noreferrer">Import to YouTube Music <span class="sr-only">(opens a new tab)</span></a>
+      </div>
+    </section>
+    <section>
+      <h2>Your taste profile</h2>
+      <p class="hint">Save your own favorites and exclusions as a separate file. Enter one preference per line.</p>
+      <label for="favorites">Favorites</label>
+      <textarea id="favorites" rows="3"></textarea>
+      <label for="avoid">Exclusions and preferences</label>
+      <textarea id="avoid" rows="3"></textarea>
+      <button id="profile" type="button">Download taste profile JSON</button>
+    </section>
+  </main>
+  <footer>
+    <nav class="links" aria-label="Site information">
+      <a href="../../../support.html">Support</a>
+      <a href="../../../privacy.html">Privacy</a>
+      <a href="../../../terms.html">Terms</a>
+    </nav>
+  </footer>
+</body>
+</html>

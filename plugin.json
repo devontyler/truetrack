@@ -1,0 +1,50 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "truetrack",
+  "version": "0.1.1",
+  "description": "Listener-controlled music curation, recording verification, portable taste profiles and playlist export.",
+  "author": {
+    "name": "devontyler"
+  },
+  "keywords": [
+    "music",
+    "playlist",
+    "curation",
+    "youtube",
+    "taste",
+    "charts"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "TrueTrack",
+        "shortDescription": "Listener-controlled music",
+        "longDescription": "Build exact or discovery playlists from lists, files, screenshots and favorites. Research recording identity and chart provenance, review additions, choose order and privacy preferences, and export portable files for manual TuneMyMusic transfer to YouTube or YouTube Music. Includes an independent offline browser builder. Does not automatically access music accounts or guarantee detection of AI-generated audio.",
+        "developerName": "devontyler",
+        "category": "Entertainment",
+        "capabilities": [
+          "Interactive"
+        ],
+        "logo": "./assets/icon.png",
+        "composerIcon": "./assets/icon.png",
+        "defaultPrompt": [
+          "Rebuild this playlist exactly and flag uncertain matches.",
+          "Help me discover music based on my explicit favorites.",
+          "Build a verified chart playlist and export it for YouTube."
+        ]
+      },
+      "review": {
+        "prompts": [
+          "Create a playlist from a list of songs, with no additions.",
+          "Suggest complementary songs separately for approval.",
+          "Research a chart for a specified region and week, citing sources.",
+          "Export my playlist as TXT and a portable taste profile.",
+          "Explain how to import to YouTube without silently publishing it."
+        ]
+      },
+      "publication": {
+        "release_notes": "Standalone GitHub Pages entry, support and privacy information, accessible review controls and local recording-source notes in playlist manifests."
+      }
+    }
+  }
+}
