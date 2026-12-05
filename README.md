@@ -1,22 +1,29 @@
 # TrueTrack
 
-Search for an artist or song, pick individual recordings, or bring a list you already have. Keep the original order, mix in tracks you approve, or export a shuffled copy. TrueTrack is a personal project from **devontyler**. I assembled a browser interface, an offline starter catalog, optional public recording search, and portable playlist exports. The builder works offline without an account or package installation.
+Turn a list from chat into a YouTube playlist. Paste it or open a TXT, review the recordings, download the approved list and upload it to TuneMyMusic. Keep the original order, mix in tracks you approve, or export a shuffled copy. TrueTrack is a personal project from **devontyler**. I assembled a browser interface, an offline starter catalog, optional public recording search, and portable playlist exports. The builder works offline without an account or package installation.
 
 ## Launch TrueTrack
 
-**[Open the playlist builder](https://devontyler.github.io/truetrack/skills/playlist-curator/references/index.html)** · [Install or open in a browser](https://devontyler.github.io/truetrack/#launch) · [Download version 0.1.3 (ZIP)](https://github.com/devontyler/truetrack/archive/refs/tags/v0.1.3.zip) · [Use with ChatGPT](https://devontyler.github.io/truetrack/chatgpt.html)
+**[Open the playlist builder](https://devontyler.github.io/truetrack/skills/playlist-curator/references/index.html)** · [Install or open in a browser](https://devontyler.github.io/truetrack/#launch) · [Download current source (ZIP)](https://github.com/devontyler/truetrack/archive/refs/heads/main.zip) · [Use with ChatGPT](https://devontyler.github.io/truetrack/chatgpt.html)
 
 Use the HTTPS link from your phone, desktop or an in-app browser. If an embedded browser omits installation or downloads, open the same link in Safari, Chrome, Edge or your default browser. For offline use, choose **Save app for offline use** while connected, or extract the ZIP on a computer and open `index.html` with its folders beside it. The offline web app stores the public interface on your device. Save your own playlist and taste profile with the export buttons.
 
 ## Make a playlist
 
-1. Type an artist or song for instant local results. Press **Search** or **Enter** to search MusicBrainz online and add the recording you want. The built-in catalog and imported track names also work offline. To bring your own songs, paste a list or load a UTF-8 TXT file with one `Artist - Track (version)` per line.
-2. You can skip the settings. To customize the playlist, describe your intent or choose a different order. Exact mode preserves order and duplicates by default. In mix mode you supply approved additions. You can also choose an export shuffle seed or explicitly remove duplicates.
-3. Set the title, description and desired destination settings. Review the preview, resolve input errors and approve the export.
-4. Download TXT for matching, CSV for a spreadsheet or JSON for your playlist record. Save an explicit favorites and preferences profile separately. The CSV writer prefixes formula-like values with an apostrophe for spreadsheet safety. TXT preserves their text.
-5. If you want a YouTube playlist, open the importer below, select your file there, and review the transfer. Compare the resulting recordings against the manifest. Set visibility and playback controls in the destination. The documented file-import flow creates a new playlist. If you wanted to extend an existing one, check the destination and use its own add-to-playlist controls when necessary.
+1. Paste your chat playlist or select a UTF-8 text file. Use one recording per line. Numbered or bulleted lines such as `1. Example Artist — Song (Live)` work. Check highlighted lines and confirm the artist, title, order and versions.
+2. Name your playlist, review the preview, approve it and download the TXT. The matching file has one `Artist - Title` line per track. Keep a JSON copy if you want your source notes and settings.
+3. Open the YouTube file importer, choose the saved TXT and review what it found. Connect the intended YouTube account and confirm the transfer there. Check the missing-track report and the resulting playlist’s recordings and visibility.
+4. In YouTube, open the playlist and choose **Share → Copy link**. Paste that link back into TrueTrack to open or copy it. You can also send the YouTube link directly to a friend.
+
+Artist search, explicit mixes, duplicate handling, shuffle and recording notes are available for listeners who want them. The playlist and export remain usable offline. The transfer needs an internet connection.
 
 [TuneMyMusic for YouTube](https://www.tunemymusic.com/transfer/text-file-to-youtube) · [TuneMyMusic for YouTube Music](https://www.tunemymusic.com/transfer/text-file-to-youtube-music)
+
+## Android
+
+The Android source includes a native editor for pasting, reviewing, saving and reopening a playlist TXT using the system file picker. The app opens TuneMyMusic in the browser and accepts the finished YouTube playlist link for sharing. The core workflow is free. The test APK uses a separate package ID from the Play candidate. The Play edition includes an optional one-time Theme Pack for Midnight and Plum. The approved US base price is $2.99. Store registration, product activation and release testing are pending.
+
+[Android build and device checks](android/README.md)
 
 ## Research recordings and charts
 
@@ -48,4 +55,4 @@ The 0.1.1 candidate passed 19 core assertions and 56 browser checks in WebKitGTK
 
 ## Source and licensing
 
-The initial source is `truetrack-0.1.0.zip`, SHA-256 `60efcf9497d2a04037bb1fa0ecb3ad33cc1e8eb6105a9beebbcdd7a47441b348`. Version 0.1.1 adds the GitHub Pages entry and support pages, improves keyboard access and records listener-supplied source notes in the playlist manifest. No additional software license has been selected for this version. The project uses no third-party runtime packages. Optional [MusicBrainz recording lookups](https://musicbrainz.org/doc/MusicBrainz_API) use the public service under its free noncommercial terms. The app runs offline without that service. MusicBrainz publishes its core artist and recording metadata under [CC0](https://musicbrainz.org/doc/About/Data_License).
+The initial source is `truetrack-0.1.0.zip`, SHA-256 `60efcf9497d2a04037bb1fa0ecb3ad33cc1e8eb6105a9beebbcdd7a47441b348`. Version 0.1.1 adds the GitHub Pages entry and support pages, improves keyboard access and records listener-supplied source notes in the playlist manifest. No additional software license has been selected for this version. The web builder and standalone Android preview use no third-party runtime packages. The Play variant adds Google’s official Play Billing Library. Optional [MusicBrainz recording lookups](https://musicbrainz.org/doc/MusicBrainz_API) use the public service under its free noncommercial terms. The app runs offline without that service. MusicBrainz publishes its core artist and recording metadata under [CC0](https://musicbrainz.org/doc/About/Data_License).
