@@ -1,6 +1,6 @@
 # TrueTrack
 
-Search for an artist or song, pick individual recordings, or bring a list you already have. Keep the original order, mix in tracks you approve, or export a shuffled copy. TrueTrack is a personal project from **devontyler**. The standalone builder works in a browser, including offline, without an account or package installation.
+Search for an artist or song, pick individual recordings, or bring a list you already have. Keep the original order, mix in tracks you approve, or export a shuffled copy. TrueTrack is a personal project from **devontyler**. I assembled a browser interface, an offline starter catalog, optional public recording search, and portable playlist exports. The builder works offline without an account or package installation.
 
 ## Launch TrueTrack
 
