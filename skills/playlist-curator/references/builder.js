@@ -12,6 +12,11 @@ const unassignedEvidence = [];
 let recordingGroups = new Map();
 let preview = null;
 let fileReadVersion = 0;
+let notesNeedReconciliation = false;
+const android = window.TrueTrackAndroid;
+const androidOffline = Boolean(android);
+const reviewPageSize = 50;
+let visibleTracks = reviewPageSize;
 
 function revokeApproval() {
   field('approve').checked = false;
@@ -24,7 +29,10 @@ function invalidatePreview(message) {
   field('approve').disabled = true;
   field('evidencePanel').hidden = true;
   field('output').hidden = true;
-  field('output').textContent = '';
+  field('output').replaceChildren();
+  field('fixes').hidden = true;
+  field('duplicatesPanel').hidden = true;
+  field('moreTracks').hidden = true;
   field('status').textContent = message;
 }
 
@@ -39,12 +47,14 @@ for (const id of playlistInputs) {
     if (id === 'source') {
       // A slower file read must never overwrite a more recent paste or edit.
       fileReadVersion++;
+      field('fileStatus').textContent = '';
       field('file').value = '';
       field('preview').disabled = false;
     }
     updateControls();
     if (['source', 'extras', 'mode'].includes(id)) refreshSearchList();
-    invalidatePreview('Your list or settings changed. Build a fresh preview.');
+    field('downloadStatus').textContent = '';
+    if (!field('preview').disabled) buildPreview(false);
   });
 }
 
@@ -52,6 +62,8 @@ field('file').addEventListener('change', async () => {
   const file = field('file').files[0];
   if (!file) return;
   const version = ++fileReadVersion;
+  field('fileStatus').textContent = 'Reading the selected file…';
+  field('downloadStatus').textContent = '';
   invalidatePreview('Reading the selected file…');
   field('preview').disabled = true;
   try {
@@ -69,12 +81,14 @@ field('file').addEventListener('change', async () => {
     showUnassigned();
     field('source').value = contents;
     refreshSearchList();
-    field('status').textContent = 'File loaded. Build a preview to review the tracks.' + recoveryHint();
+    buildPreview();
+    field('fileStatus').textContent = 'Opened ' + file.name + '. Review the songs below.';
   } catch (error) {
     if (version !== fileReadVersion) return;
     const reason = file.size > 5 * 1024 * 1024 ? error.message : 'Choose a readable UTF-8 text file.';
     field('file').value = '';
-    field('status').textContent = 'File was not loaded. ' + reason + ' Your previous input is still in the track list.';
+    buildPreview();
+    field('fileStatus').textContent = 'File was not loaded. ' + reason + ' Your previous list is still here.';
   } finally {
     if (version === fileReadVersion) field('preview').disabled = false;
   }
@@ -187,46 +201,130 @@ for (const id of ['evidenceRef', 'evidenceNote']) {
   });
 }
 
-function buildPreview() {
+function finishNotes() {
+  if (!preview || !notesNeedReconciliation) return;
+  reconcileEvidence();
+  notesNeedReconciliation = false;
+  showEvidence();
+}
+
+function reviewFix(row) {
+  const item = document.createElement('li');
+  const name = row.source === 'original' ? 'Original line ' : 'Mix line ';
+  const label = document.createElement('strong');
+  label.textContent = name + row.line;
+  const raw = document.createElement('span');
+  raw.textContent = row.text;
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'secondary';
+  edit.textContent = 'Edit line ' + row.line;
+  const source = field(row.source === 'original' ? 'source' : 'extras');
+  edit.addEventListener('click', () => {
+    if (row.source !== 'original') field('settings').open = true;
+    const lines = source.value.split('\n');
+    const start = lines.slice(0, row.line - 1).reduce((sum, line) => sum + line.length + 1, 0);
+    source.focus();
+    source.setSelectionRange(start, start + lines[row.line - 1].length);
+  });
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary';
+  remove.textContent = 'Remove line ' + row.line;
+  remove.addEventListener('click', () => {
+    const lines = source.value.split('\n');
+    lines[row.line - 1] = '';
+    source.value = lines.join('\n');
+    source.dispatchEvent(new Event('input', { bubbles: true }));
+    const next = field('fixList').querySelector('button') || (field('approve').disabled ? field('source') : field('approve'));
+    next.focus();
+  });
+  const buttons = document.createElement('div');
+  buttons.className = 'buttons';
+  buttons.append(edit, remove);
+  item.append(label, raw, buttons);
+  return item;
+}
+
+function renderReview() {
+  const output = field('output');
+  const items = preview.tracks.slice(0, visibleTracks).map(row => {
+    const item = document.createElement('li');
+    const title = document.createElement('strong');
+    title.textContent = row.track;
+    const artist = document.createElement('span');
+    artist.textContent = row.artist;
+    item.append(title, artist);
+    return item;
+  });
+  output.replaceChildren(...items);
+  output.hidden = !items.length;
+  field('moreTracks').hidden = visibleTracks >= preview.tracks.length;
+}
+
+field('moreTracks').addEventListener('click', () => {
+  const start = visibleTracks;
+  visibleTracks += reviewPageSize;
+  renderReview();
+  const firstNew = field('output').children[start];
+  if (firstNew) { firstNew.tabIndex = -1; firstNew.focus(); }
+});
+
+function buildPreview(resolveNotes = true) {
   revokeApproval();
   preview = TrueTrack.build({
     source: value('source'), extras: value('extras'), mode: value('mode'),
     order: value('order'), seed: value('seed'), dedupe: field('dedupe').checked,
     meta: metadata()
   });
-  reconcileEvidence();
-  const lines = preview.tracks.map(row =>
-    row.position + '. ' + row.artist + ' - ' + row.track + ' [' + row.source + ', line ' + row.line + ']'
-  );
-  for (const row of preview.omittedDuplicates) {
-    lines.push('Omitted duplicate (' + row.source + ', line ' + row.line + '): ' + row.artist + ' - ' + row.track);
-  }
-  for (const row of preview.invalid) {
-    lines.push('Invalid ' + row.source + ' line ' + row.line + ': ' + row.text + '. ' + row.error);
-  }
-  field('status').textContent = !lines.length ? 'Add at least one track to build a preview.' :
-    preview.originalCount + ' original entries / ' + preview.approvedAdditionCount + ' mix entries / ' +
-    preview.removed + ' duplicates removed / ' + preview.tracks.length + ' tracks to export / ' +
-    preview.invalid.length + ' invalid entries. ' +
-    (preview.invalid.length ? 'Correct the listed lines and rebuild before export.' : 'Recording matches are unverified.');
-  field('status').textContent += recoveryHint();
-  field('output').textContent = lines.join('\n');
-  field('output').hidden = !lines.length;
+  notesNeedReconciliation = true;
+  visibleTracks = reviewPageSize;
+  renderReview();
+  field('duplicatesPanel').hidden = !preview.removed;
+  field('duplicates').textContent = preview.omittedDuplicates.map(row =>
+    row.artist + ' - ' + row.track + ' (' + row.source + ', line ' + row.line + ')'
+  ).join('\n');
+  field('fixes').hidden = !preview.invalid.length;
+  field('fixList').replaceChildren(...preview.invalid.slice(0, 20).map(reviewFix));
+  const count = preview.tracks.length;
+  const pending = preview.invalid.length;
+  const status = [];
+  if (count) status.push(count + (count === 1 ? ' song' : ' songs') + ' in playlist order.');
+  if (pending) status.push(pending + (pending === 1 ? ' line needs' : ' lines need') + ' your review.');
+  if (pending > 20) status.push('Showing the first 20 lines to fix.');
+  if (preview.removed) status.push(preview.removed + ' duplicate entries omitted.');
+  field('status').textContent = (status.join(' ') || 'Your songs will appear here in order.') + recoveryHint();
   field('approve').disabled = Boolean(preview.invalid.length) || !preview.tracks.length;
   field('evidencePanel').hidden = !preview.tracks.length;
   field('evidenceTrack').max = String(preview.tracks.length);
   field('evidenceTrack').value = preview.tracks.length ? '1' : '';
-  showEvidence();
+  if (resolveNotes) finishNotes();
 }
 
-field('preview').addEventListener('click', buildPreview);
+for (const id of ['source', 'extras', 'mode', 'order', 'dedupe', 'seed']) {
+  field(id).addEventListener('change', finishNotes);
+}
+field('evidencePanel').addEventListener('focusin', finishNotes);
+field('preview').addEventListener('click', () => {
+  buildPreview();
+  if (value('source').trim() || value('extras').trim()) field('reviewHeading').focus();
+  else {
+    field('status').textContent = 'Paste at least one song or open a text file first.';
+    field('source').focus();
+  }
+});
 
 field('approve').addEventListener('change', () => {
+  finishNotes();
   const enabled = preview && !preview.invalid.length && preview.tracks.length && field('approve').checked;
   for (const type of exportTypes) field(type).disabled = !enabled;
 });
 
 function download(name, content, mime) {
+  if (android && typeof android.saveFile === 'function') {
+    android.saveFile(name, content, mime);
+    return;
+  }
   const objectURL = URL.createObjectURL(new Blob([content], { type: mime }));
   const link = document.createElement('a');
   link.href = objectURL;
@@ -241,7 +339,15 @@ function download(name, content, mime) {
 function registerExport(extension, format, mime) {
   field(extension).addEventListener('click', () => {
     if (preview && field('approve').checked && !field(extension).disabled) {
-      download('truetrack-playlist.' + extension, format(preview), mime);
+      const title = String(preview.meta.title || '').trim();
+      // A custom playlist name travels to the file chooser even though TXT contains only credits.
+      const stem = title === 'My TrueTrack playlist' ? '' :
+        title.normalize('NFC').replace(/[^\p{L}\p{N}\p{M} _-]+/gu, '').trim().slice(0, 80);
+      const filename = (extension === 'txt' && stem ? stem : 'truetrack-playlist') + '.' + extension;
+      download(filename, format(preview), mime);
+      if (extension === 'txt') {
+        field('downloadStatus').textContent = 'Choose ' + filename + ' when TuneMyMusic asks for a file.';
+      }
     }
   });
 }
@@ -386,7 +492,8 @@ function renderSearch() {
       : entry.raw.includes(query.toLowerCase()));
     field('searchStatus').textContent = matches.length
       ? matches.length + (matches.length === 1 ? ' local match.' : ' local matches.')
-      : field('onlinePanel').hidden ? 'No local matches. Press Search to find recordings on MusicBrainz, or add a song by name.'
+      : androidOffline ? 'No local matches. Add a song by name or paste its artist and title above.'
+        : field('onlinePanel').hidden ? 'No local matches. Press Search to find recordings on MusicBrainz, or add a song by name.'
         : 'No local matches.';
   } else {
     external.removeAttribute('href');
@@ -404,6 +511,7 @@ function renderSearch() {
 
 function addPickedSong(artist, title, evidence) {
   // Before appending, resolve the listener's edits against their previous source notes.
+  finishNotes();
   if (!preview && evidenceByInputRow.size) buildPreview();
   const source = field('source');
   const separator = source.value && !/[\r\n]$/.test(source.value) ? '\n' : '';
@@ -441,7 +549,7 @@ field('songSearchForm').addEventListener('submit', event => {
   const text = value('songSearch').trim();
   browsingCatalog = !text;
   renderSearch();
-  if (text) loadOnline(text, 0);
+  if (text && !androidOffline) loadOnline(text, 0);
   else resetOnlineSearch();
 });
 field('browseCatalog').addEventListener('click', () => {
@@ -568,4 +676,34 @@ async function loadOnline(text, offset) {
 
 field('moreOnline').addEventListener('click', () => {
   if (!onlineRequest && onlineOffset < onlineTotal) loadOnline(value('songSearch').trim(), onlineOffset);
+});
+
+if (androidOffline) {
+  field('searchHint').textContent = 'Search the starter catalog and your list on this device. Add other recordings by name.';
+}
+
+field('playlistLink').addEventListener('input', () => {
+  const entered = value('playlistLink').trim();
+  const link = TrueTrack.playlistUrl(entered);
+  field('resultActions').hidden = !link;
+  if (link) field('openPlaylist').href = link;
+  else field('openPlaylist').removeAttribute('href');
+  field('playlistLink').setAttribute('aria-invalid', String(Boolean(entered) && !link));
+  field('resultStatus').textContent = !entered ? '' : link ? 'Ready to open your playlist on YouTube.'
+    : 'Paste a YouTube playlist link that includes list= in the address.';
+});
+
+field('copyPlaylist').addEventListener('click', async () => {
+  const link = TrueTrack.playlistUrl(value('playlistLink').trim());
+  if (!link) return;
+  try {
+    await navigator.clipboard.writeText(link);
+    field('resultStatus').textContent = 'Playlist link copied.';
+  } catch {
+    const input = field('playlistLink');
+    input.value = link;
+    input.focus();
+    input.select();
+    field('resultStatus').textContent = 'Link selected. Use your device’s Copy command.';
+  }
 });
