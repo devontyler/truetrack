@@ -4,7 +4,7 @@
 // scope keeps other projects on the same GitHub Pages origin separate.
 const scope = self.registration.scope;
 const cachePrefix = 'truetrack-shell:' + scope + ':';
-const cacheName = cachePrefix + '0.1.3';
+const cacheName = cachePrefix + '0.1.4';
 const builder = 'skills/playlist-curator/references/';
 const files = [
   'index.html', 'chatgpt.html', 'support.html', 'privacy.html', 'terms.html',
