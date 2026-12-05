@@ -101,6 +101,8 @@ try {
   await post(add + '/click', {});
   assert.equal(await inspect("return document.querySelector('#json').disabled && !document.querySelector('#approve').checked"), true, 'Public export must require approval');
   await post((await element('#approve')) + '/click', {});
+  const disclosure = await inspect("return document.querySelector('#json').closest('details:not([open])')?.querySelector('summary')");
+  if (disclosure) await post('/element/' + disclosure[elementKey] + '/click', {});
   await post((await element('#json')) + '/click', {});
   const playlist = await waitFor(async () => {
     try { return JSON.parse(await readFile(join(downloads, 'truetrack-playlist.json'), 'utf8')); }

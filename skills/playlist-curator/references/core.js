@@ -1,6 +1,31 @@
 (function (root) {
   'use strict';
 
+  function stripEmphasis(text) {
+    const value = text.trim();
+    for (const marker of ['**', '__']) {
+      const inside = value.slice(marker.length, -marker.length);
+      if (value.startsWith(marker) && value.endsWith(marker) && inside && !inside.includes(marker)) {
+        return inside.trim();
+      }
+    }
+    return value;
+  }
+
+  function playlistUrl(text) {
+    try {
+      const link = new URL(text);
+      const youtube = ['www.youtube.com', 'youtube.com', 'm.youtube.com', 'music.youtube.com'];
+      if (link.protocol !== 'https:' || link.username || link.password || link.port) return '';
+      const isPlaylist = youtube.includes(link.hostname) && ['/playlist', '/watch'].includes(link.pathname);
+      const isShort = link.hostname === 'youtu.be' && /^\/[\w-]+$/.test(link.pathname);
+      if (!isPlaylist && !isShort) return '';
+      const ids = link.searchParams.getAll('list');
+      if (ids.length !== 1 || !/^[A-Za-z0-9_-]{10,128}$/.test(ids[0])) return '';
+      return 'https://www.youtube.com/playlist?list=' + ids[0];
+    } catch { return ''; }
+  }
+
   function parse(text) {
     const rows = [];
     for (const [index, raw] of String(text).split(/\r\n?|\n/).entries()) {
@@ -20,22 +45,40 @@
           // It may still be an ordinary artist/title line beginning with punctuation.
         }
       }
-      const separator = value.indexOf(' - ');
-      if (separator < 1 || !value.slice(separator + 3).trim()) {
-        rows.push({ text: value, line, error: 'Use Artist - Track (include the version if known).' });
+      // Chat often adds Markdown bullets, list numbers, or emphasis around a credit.
+      const withoutMarker = value.replace(/^(?:[-*+•]|\d{1,4}[.)])\s+/u, '').trim();
+      const references = [];
+      let credit = withoutMarker.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()]+)\)/giu, (_, label, url) => {
+        references.push(url);
+        return label;
+      }).trim();
+      const suffix = credit.match(/\s+(?:[|·]\s*)?\(?(https?:\/\/[^\s()]+)\)?$/iu);
+      if (suffix) {
+        references.push(suffix[1]);
+        credit = credit.slice(0, suffix.index).trim();
+      }
+      credit = stripEmphasis(credit);
+      const separator = /(?:\s+[-–—]\s+|\t+)/u.exec(credit);
+      const artist = separator && stripEmphasis(credit.slice(0, separator.index));
+      const track = separator && stripEmphasis(credit.slice(separator.index + separator[0].length));
+      if (!artist || !track || /^https?:\/\//iu.test(artist) || /^https?:\/\//iu.test(track)) {
+        rows.push({ text: value, line, error: 'Enter the artist and song title, or remove this line.' });
         continue;
       }
-      rows.push({
-        artist: value.slice(0, separator).trim(),
-        track: value.slice(separator + 3).trim(),
-        line
-      });
+      const row = { artist, track, line };
+      if (references.length) {
+        const unique = [...new Set(references)];
+        row.evidence = { providedBy: 'listener', reference: unique[0], note: unique.slice(1).join('\n') };
+      }
+      rows.push(row);
     }
     return rows;
   }
 
   function inputLine(artist, track) {
-    return artist.includes(' - ') ? JSON.stringify([artist, track]) : artist + ' - ' + track;
+    const text = artist + ' - ' + track;
+    const row = parse(text)[0];
+    return row?.artist === artist && row.track === track && !row.evidence ? text : JSON.stringify([artist, track]);
   }
 
   function duplicateKey(track) {
@@ -122,7 +165,7 @@
     return 'Artist,Track\r\n' + rows.join('\r\n') + '\r\n';
   }
 
-  const api = { parse, inputLine, build, txt, csv, shuffle };
+  const api = { parse, inputLine, build, txt, csv, shuffle, playlistUrl };
   if (typeof module !== 'undefined') module.exports = api;
   else root.TrueTrack = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
