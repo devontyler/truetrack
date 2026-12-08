@@ -4,7 +4,7 @@
   <img src="assets/readme/turntable.png" alt="TrueTrack’s checked record label on the striped sleeve from its playlist builder." width="1120">
 </picture>
 
-<p><a href="#launch-truetrack">Launch TrueTrack</a> · <a href="#make-a-playlist">Make a playlist</a> · <a href="#android">Use on Android</a></p>
+<p align="center"><a href="#launch-truetrack">Launch TrueTrack</a> &nbsp;·&nbsp; <a href="#make-a-playlist">Make a playlist</a> &nbsp;·&nbsp; <a href="#android">Use on Android</a></p>
 
 <!-- README-STUDIO:END -->
 
@@ -27,7 +27,7 @@ Use the HTTPS link from your phone, desktop or an in-app browser. If an embedded
 
 Artist search, explicit mixes, duplicate handling, shuffle and recording notes are available for listeners who want them. The playlist and export remain usable offline. The transfer needs an internet connection.
 
-[TuneMyMusic for YouTube](https://www.tunemymusic.com/transfer/text-file-to-youtube) · [TuneMyMusic for YouTube Music](https://www.tunemymusic.com/transfer/text-file-to-youtube-music)
+[TuneMyMusic for YouTube](https://www.tunemymusic.com/transfer/text-file-to-youtube) &nbsp;·&nbsp; [TuneMyMusic for YouTube Music](https://www.tunemymusic.com/transfer/text-file-to-youtube-music)
 
 ## Android
 
@@ -49,7 +49,7 @@ The builder supplies no audio, sponsored placements, tracking or automatic playl
 - **Local web preview:** optionally run `python3 -m http.server --bind 127.0.0.1 8000` in the extracted folder, then open `http://127.0.0.1:8000/`.
 - **GitHub Pages:** in repository Settings → Pages, choose **Deploy from a branch**, **main**, **/(root)**. The launch page links to the same builder used offline. The included `.nojekyll` serves the static files as supplied. No build action, token, API key or dependency install is required.
 
-[Support](support.html) · [Privacy](privacy.html) · [Terms of use](terms.html)
+[Support](support.html) &nbsp;·&nbsp; [Privacy](privacy.html) &nbsp;·&nbsp; [Terms of use](terms.html)
 
 ## ChatGPT
 
