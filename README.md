@@ -1,10 +1,12 @@
 # TrueTrack
 
+> **Development / pre-launch.** Release model undecided. Current source and previews are for development and review; no production readiness or commercial availability is promised. See [development policy](DEVELOPMENT.md) and [rights notice](LICENSE). Existing permissions remain unaffected.
+
 Turn a list from chat into a YouTube playlist. Paste it or open a TXT, review the recordings, download the approved list and upload it to TuneMyMusic. Keep the original order, mix in tracks you approve, or export a shuffled copy. TrueTrack is a personal project from **devontyler**. I assembled a browser interface, an offline starter catalog, optional public recording search, and portable playlist exports. The builder works offline without an account or package installation.
 
-## Launch TrueTrack
+## Development preview
 
-**[Open the playlist builder](https://devontyler.github.io/truetrack/skills/playlist-curator/references/index.html)** · [Install or open in a browser](https://devontyler.github.io/truetrack/#launch) · [Download current source (ZIP)](https://github.com/devontyler/truetrack/archive/refs/heads/main.zip) · [Use with ChatGPT](https://devontyler.github.io/truetrack/chatgpt.html)
+**[Open development preview](https://devontyler.github.io/truetrack/skills/playlist-curator/references/index.html)** · [Install or open in a browser](https://devontyler.github.io/truetrack/#launch) · [Use with ChatGPT](https://devontyler.github.io/truetrack/chatgpt.html)
 
 Use the HTTPS link from your phone, desktop or an in-app browser. If an embedded browser omits installation or downloads, open the same link in Safari, Chrome, Edge or your default browser. For offline use, choose **Save app for offline use** while connected, or extract the ZIP on a computer and open `index.html` with its folders beside it. The offline web app stores the public interface on your device. Save your own playlist and taste profile with the export buttons.
 
@@ -55,4 +57,4 @@ The 0.1.1 candidate passed 19 core assertions and 56 browser checks in WebKitGTK
 
 ## Source and licensing
 
-The initial source is `truetrack-0.1.0.zip`, SHA-256 `60efcf9497d2a04037bb1fa0ecb3ad33cc1e8eb6105a9beebbcdd7a47441b348`. Version 0.1.1 adds the GitHub Pages entry and support pages, improves keyboard access and records listener-supplied source notes in the playlist manifest. No additional software license has been selected for this version. The web builder and standalone Android preview use no third-party runtime packages. The Play variant adds Google’s official Play Billing Library. Optional [MusicBrainz recording lookups](https://musicbrainz.org/doc/MusicBrainz_API) use the public service under its free noncommercial terms. The app runs offline without that service. MusicBrainz publishes its core artist and recording metadata under [CC0](https://musicbrainz.org/doc/About/Data_License).
+The initial source is `truetrack-0.1.0.zip`, SHA-256 `60efcf9497d2a04037bb1fa0ecb3ad33cc1e8eb6105a9beebbcdd7a47441b348`. Version 0.1.1 adds the GitHub Pages entry and support pages, improves keyboard access and records listener-supplied source notes in the playlist manifest. The [development-stage rights notice](LICENSE) records that no new software license has been selected. Existing permissions and third-party terms are unaffected. The web builder and standalone Android preview use no third-party runtime packages. The Play variant adds Google’s official Play Billing Library. Optional [MusicBrainz recording lookups](https://musicbrainz.org/doc/MusicBrainz_API) use the public service under its free noncommercial terms. The app runs offline without that service. MusicBrainz publishes its core artist and recording metadata under [CC0](https://musicbrainz.org/doc/About/Data_License).
